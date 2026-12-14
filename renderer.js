@@ -1,6 +1,6 @@
-import * as T from './vendor/three.webgpu.js'
-import * as N from './vendor/three.tsl.js'
-import {GLTFLoader} from './vendor/GLTFLoader.js'
+import * as T from './three.webgpu.js'
+import * as N from './three.tsl.js'
+import {GLTFLoader} from './GLTFLoader.js'
 
 export async function init(canvas){
  const r=new T.WebGPURenderer({canvas,forceWebGL:Q.has('gl'),antialias:false})
@@ -9,7 +9,7 @@ export async function init(canvas){
  console.log(label)
  const assets={},loader=new GLTFLoader()
  await Promise.all(['gate','market','sakura','fleet0','fleet1','fleet2','landmarks','ribbon'].map(async name=>{
-  const g=await loader.loadAsync('./models/'+name+'.glb')
+  const g=await loader.loadAsync('./'+name+'.glb')
   g.scene.traverse(o=>{if(o.isMesh)assets[o.name]=o.geometry})
  }))
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.14,930),mirror=new T.PerspectiveCamera()
