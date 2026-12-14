@@ -2,14 +2,16 @@ import * as T from './three.webgpu.js'
 import * as N from './three.tsl.js'
 import {GLTFLoader} from './GLTFLoader.js'
 
-export async function init(canvas){
- const r=new T.WebGPURenderer({canvas,forceWebGL:Q.has('gl'),antialias:false})
+export async function init(canvas,forceWebGL=Q.has('gl')){
+ const r=new T.WebGPURenderer({canvas,forceWebGL,antialias:false})
  await r.init()
  const label='Three r'+T.REVISION+' '+(r.backend.isWebGPUBackend?'WebGPU':'WebGL2')
  console.log(label)
  const assets={},loader=new GLTFLoader()
  await Promise.all(['gate','market','sakura','fleet0','fleet1','fleet2','landmarks','ribbon'].map(async name=>{
-  const g=await loader.loadAsync('./'+name+'.glb')
+  let g
+  try{g=await loader.loadAsync('./'+name+'.glb')}
+  catch{try{g=await loader.loadAsync('./'+name+'.glb?retry='+Date.now())}catch{throw Error(name+'.glb の読み込みに失敗しました。再度スタートしてください。')}}
   g.scene.traverse(o=>{if(o.isMesh)assets[o.name]=o.geometry})
  }))
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.14,930),mirror=new T.PerspectiveCamera()
@@ -123,8 +125,8 @@ export async function init(canvas){
  const ring=new T.TorusGeometry(1,.035,6,36).rotateX(PI/2)
  function move(k,q,t,back){
   const a=yaw(k.s)+k.psi*.22+(back?PI:0),p=point(k.s,-k.d,k.h),tilt=(trackY(k.s+10)-trackY(k.s-10))/20
-  cam.position.set(p[0]+sin(a)*7.65,p[1]+3.36-tilt*7*cos(back?PI:0),p[2]+cos(a)*7.65)
-  cam.rotation.set(-.102+tilt*(back?-1:1),a,0,'YXZ');cam.updateProjectionMatrix()
+  cam.position.set(p[0]+sin(a)*8.62,p[1]+4.33-tilt*8.62*cos(back?PI:0),p[2]+cos(a)*8.62)
+  cam.rotation.set(-.14+tilt*(back?-1:1),a,0,'YXZ');cam.updateProjectionMatrix()
   sky.position.copy(cam.position)
   for(let o of skyline)o.visible=q>0||k.s>740&&k.s<1610
   const near=o=>cam.position.distanceToSquared(o.position)
@@ -140,18 +142,20 @@ export async function init(canvas){
   for(let v of G.karts){
    let {body,head,shield,wing}=cars[v.i];wing.visible=v.glide;body.position.set(...point(v.s,-v.d,v.h+.05))
    let l=near(body),lod=v===k&&q>0?0:l<35**2?1:2
-   body.visible=l<115**2&&(v===k||l>15&&Math.abs(v.d-k.d)>2.0||l>58)&&(!v.stealthT||v===k)
+   body.visible=l<115**2&&(v===k||l>24&&Math.abs(v.d-k.d)>1.65||l>85)&&(!v.stealthT||v===k)
    body.geometry=assets['Racer'+v.car+'L'+lod];head.geometry=assets['Neko'+lod]
    body.rotation.set((trackY(v.s+2)-trackY(v.s-2))*.25,yaw(v.s)+v.psi+v.spinT*12,v.trickAnim*10,'YXZ')
    head.rotation.z=(v.steerVis||0)*.17;head.rotation.y=(v.steerVis||0)*.25
-   shield.visible=v.shieldT>0||v.rocketT>0;body.scale.setScalar(v.shrinkT?.55:1);if(v.squashT)body.scale.y=.35
+   shield.visible=v.shieldT>0||v.rocketT>0;const scale=.62*(v.shrinkT?.55:1)
+   body.scale.setScalar(scale);if(v.squashT)body.scale.y*=.35
+   head.scale.setScalar(1.13);head.position.y=-.12
   }
   let n=0
   for(let arr of [G.coins,G.boxes,G.projs])for(let b of arr){
    if(b.on===false||Math.abs(Track.ds(b.s,k.s))>116)continue
    const c=arr===G.coins,m=arr===G.boxes,geo=c?coin:m?gem:gear[b.type]?.[0]||ball,mat=c||m?common:gear[b.type]?.[1]||hot
    const o=cache[n]??=place(geo,undefined,0,1,1,1,mat);n++
-   o.scale.setScalar(1);o.visible=true;o.geometry=geo;o.material=mat;o.position.set(...point(b.s,-b.d,b.type==="oil"?.08:(c||m?1.26:b.h||.59)+.14*sin(t*4+b.s)));o.rotation.y=t*3+b.d
+   o.scale.setScalar(c||m?.8:1);o.visible=true;o.geometry=geo;o.material=mat;o.position.set(...point(b.s,-b.d,b.type==="oil"?.08:(c||m?.98:b.h||.59)+.14*sin(t*4+b.s)));o.rotation.y=t*3+b.d
   }
   for(let e of fx){
    const o=cache[n]??=place(ring,undefined,0,1,1,1,hot);n++

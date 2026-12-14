@@ -24,7 +24,7 @@ function hud(g,{x,y,w,h},k,mode,i){
   for(let side of [-1,1])for(let n=0;n<94;n++){
    const j=(n*.37853+t*2.35)%1,d=sin(n*41)*j*37
    g.globalAlpha=(1-j)*Math.min(1,k.v/32)
-   g.beginPath();g.arc(W/2+side*((k.car===1?10:98)+j*68+d),454+j*95-j*(1-j)*(150+sin(n*72)*173),.53+j*1.35,0,TAU);g.fill()
+   g.beginPath();g.arc(W/2+side*((k.car===1?7:50)+j*68+d),449+j*95-j*(1-j)*(150+sin(n*72)*173),.53+j*1.35,0,TAU);g.fill()
   }g.globalAlpha=1
  }
  if(k.inkT>0){g.fillStyle='#070927ef';for(let j=0;j<11;j++){g.beginPath();g.arc(W/2+sin(j*3.4)*W*.25,210+cos(j*7)*112,42+j*4,0,TAU);g.fill()}}

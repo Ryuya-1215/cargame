@@ -467,7 +467,7 @@ function kartContacts(a, dt) {
   for (const b of G.karts) {
     if (b === a || (b.fl & FL.stealth)) continue;
     const ds = Track.ds(a.s, b.s), dd = b.d - a.d;
-    if (Math.abs(ds) < 3.1 && Math.abs(dd) < 1.65 && Math.abs(a.h - b.h) < 1.5) {
+    if (Math.abs(ds) < 2.45 && Math.abs(dd) < 1.65 && Math.abs(a.h - b.h) < 1.5) {
       const bAtk = b.fl & (FL.shield | FL.rocket), aAtk = a.shieldT > 0 || a.rocketT > 0;
       if (bAtk && !aAtk) { applyHit(a, 'spin'); continue; }
       if ((a.shrinkT > 0) && !(b.fl & FL.shrink)) { applyHit(a, 'squash'); continue; }

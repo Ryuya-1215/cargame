@@ -79,6 +79,20 @@ function size(){
  let m=Math.min(devicePixelRatio,[.55,.76,1,1.5][quality],2160/innerHeight);
  const c=$('overlay');c.width=Math.round(innerWidth*m/2)*2;c.height=Math.round(innerHeight*m/2)*2;renderer?.size(c.width,c.height)
 }
+async function loadRaceView(){
+ if(!window.SumidaView){
+  for(let i=0;i<2&&!window.SumidaView;i++){
+   try{await moduleURL('./sumida-view-2604.js'+(i?'?retry='+Date.now():''))}catch{}
+  }
+ }
+ if(!window.SumidaView)throw Error('描画ファイルを取得できません。ネット接続を確認して再度スタートしてください。')
+ const init=window.SumidaView.init
+ try{return await init($('world'))}catch(e){
+  if(Q.has('gl')||String(e).includes('.glb'))throw e
+  const fresh=$('world').cloneNode(false);$('world').replaceWith(fresh)
+  return await init(fresh,true)
+ }
+}
 async function start(){
  if(busy)return;let a=players();
  if(!a.length||a.length>4)return setStatus('1〜4人で参加してください。');
@@ -87,7 +101,7 @@ async function start(){
  let m=$('weather').selectedIndex;
  autoQ=!$('quality').selectedIndex;quality=autoQ?(a.length>1?1:2):$('quality').selectedIndex-1;
  try{
- mode=m;renderer??=await (await import('./renderer.js')).init($('world'));renderer.weather(mode);
+ mode=m;renderer??=await loadRaceView();renderer.weather(mode);
  reset(a);size();active=true;previous=performance.now();acc=elapsed=frames=fast=performanceAge=0;
  showScreen(null);setStatus('')
  }catch(e){setStatus(String(e));console.error(e.stack)}finally{busy=false}
